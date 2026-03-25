@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class Solution {
+
+    static List<List<Integer>> graph;
+    static boolean[] visited;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int n = sc.nextInt();
+            int m = sc.nextInt();
+            long c_lib = sc.nextLong();
+            long c_road = sc.nextLong();
+
+            graph = new ArrayList<List<Integer>>();
+
+            for (int i = 0; i <= n; i++) {
+                graph.add(new ArrayList<Integer>());
+            }
+
+            for (int i = 0; i < m; i++) {
+                int u = sc.nextInt();
+                int v = sc.nextInt();
+                graph.get(u).add(v);
+                graph.get(v).add(u);
+            }
+
+            long result = roadsAndLibraries(n, c_lib, c_road);
+            System.out.println(result);
+        }
+
+        sc.close();
+    }
+
+    static long roadsAndLibraries(int n, long c_lib, long c_road) {
+
+        if (c_lib <= c_road) {
+            return n * c_lib;
+        }
+
+        visited = new boolean[n + 1];
+        long totalCost = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (!visited[i]) {
+                int size = dfs(i);
+                totalCost += c_lib + (long)(size - 1) * c_road;
+            }
+        }
+
+        return totalCost;
+    }
+
+    static int dfs(int start) {
+        Stack<Integer> stack = new Stack<Integer>();
+        stack.push(start);
+        visited[start] = true;
+
+        int count = 1;
+
+        while (!stack.isEmpty()) {
+            int node = stack.pop();
+
+            for (int neighbor : graph.get(node)) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    stack.push(neighbor);
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+}
